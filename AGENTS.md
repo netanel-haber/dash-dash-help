@@ -28,7 +28,7 @@ Repo: `https://github.com/netanel-haber/dash-dash-help`
 - `.nojekyll`: keep GitHub Pages from applying Jekyll.
 - `CNAME`: custom domain.
 
-Do not hand-edit generated benchmark rows in `index.html` or `README.md` as the primary data change. Update `measurements.csv` or run the benchmark flow, then regenerate.
+Do not hand-edit generated benchmark rows in `index.html` or `README.md`. To change data, update `measurements.csv` or run the benchmark flow, then regenerate.
 
 ## Data contract
 
@@ -38,10 +38,10 @@ CSV fields:
 library,version,version_url,cold_ms,warm_ms,run_url,last_updated,hardware,hardware_url
 ```
 
-Dashboard columns:
+README columns:
 
 ```text
-library | cold | warm (10 runs) | version | hardware | measured on
+library | cold | warm (10 runs) | version | hardware | measured
 ```
 
 - `cold_ms`: first run.
@@ -49,7 +49,7 @@ library | cold | warm (10 runs) | version | hardware | measured on
 - `last_updated`: UTC ISO 8601 timestamp, for example `2026-06-05T15:47Z`.
 - Times link to the GitHub Actions run.
 - Versions link to the release tag or exact commit.
-- Hardware links to a public Vast GPU-kind search, not a private instance page.
+- Hardware is plain text. If you link it, use a public Vast search for the GPU model, not a private instance page.
 - Use `class="ok"` for times `<1000ms`.
 - Use `class="slow"` for times `>=1000ms`.
 - Sort dashboard rows by `warm_ms` descending.
@@ -74,7 +74,7 @@ python3 work.py gpu-run --libraries 'vllm sglang' --output /tmp/dashdashhelp-gpu
 - `work.py gpu-run` runs each benchmark 11 times.
 - Cold time is run 1.
 - Warm time is the integer average of runs 2-11.
-- GPU libraries install in batches of 3, benchmark immediately, then delete their venv/source before the next batch.
+- `work.py gpu-run` installs 3 libraries at a time, benchmarks them, then deletes their venvs and sources before the next batch.
 - `work.py gpu-run` fails a library if its benchmark command exits non-zero.
 - Verify suspicious `0ms` or `1ms` results; they often mean the command failed fast.
 - `work.py` commits `measurements.csv`, `index.html`, and `README.md`.
@@ -84,7 +84,7 @@ python3 work.py gpu-run --libraries 'vllm sglang' --output /tmp/dashdashhelp-gpu
 
 - `all-gpu.yml` is the benchmark workflow.
 - Benchmark workflow runs are manual only: `workflow_dispatch`.
-- `all-gpu.yml` rents one cheapest matching on-demand Vast RTX 5060 Ti GPU, uses direct SSH, runs selected libraries on that instance, updates the table, then destroys it.
+- `all-gpu.yml` rents the cheapest matching on-demand Vast RTX 5060 Ti instance, connects by direct SSH, runs the selected libraries on it, updates the table, then destroys the instance.
 - Vast GPU rentals require RTX 5060 Ti, non-VM-capable hosts (`vms_enabled=false`), reliability above `0.99`, disk bandwidth at least `500 MB/s`, at least `500 Mbps` download, and download bandwidth cost at most `$4/TB`.
 - Vast price filtering must use `dph_total`, so the `$0.25/hr` cap includes disk cost.
 - Vast SSH uses one pre-created keypair. The private key lives in the `VAST_SSH_PRIVATE_KEY` GitHub secret.
@@ -150,7 +150,7 @@ gh workflow run all-gpu.yml --ref main -f libraries='vllm sglang'
   printf '%s\n' '[[index]]' 'name = "torch"' ... > file.toml
   ```
 
-- Multiple workflows can push to the same branch. Rebase before pushing.
+- Concurrent workflow runs can push to the same branch. Rebase before pushing.
 
 ## DNS
 

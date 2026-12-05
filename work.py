@@ -150,13 +150,13 @@ def run_meta_html(measurements: list[Measurement]) -> str:
             f'<a href="{html_attr(run_url)}">Run: {escape(text)}</a></p>'
         )
 
-    title = "; ".join(
+    title = " | ".join(
         " / ".join(part for part in [measured, hardware] if part)
         for hardware, measured, _ in groups
     )
     return (
         f'<p class="run-meta" id="run-meta" title="{html_attr(title)}">'
-        f"{len(groups)} measurement groups</p>"
+        f"Measured in {len(groups)} runs</p>"
     )
 
 
@@ -185,7 +185,7 @@ def rebuild_html() -> None:
         rows.append(
             f'<tr id="{html_attr(m.library)}" tabindex="-1">'
             f'<td class="tool-cell"><code><a class="tool-link" href="#{fragment}" '
-            f'aria-label="{html_attr(m.library)} --help — focus this library">'
+            f'aria-label="{html_attr(m.library)} --help — link to this row">'
             f'{escape(m.library)} --help</a></code></td>'
             f'<td class="time-cell"><span class="time-pair">'
             f'<a class="time-chip time-value cold-time {css(m.cold_ms)}" '
@@ -253,7 +253,7 @@ def update_readme() -> None:
     prefix = "https://dashdashhelp.win\n"
     before, separator, _ = readme.partition(prefix)
     if not separator:
-        sys.exit("README.md is missing dashdashhelp.win marker")
+        sys.exit("README.md is missing the https://dashdashhelp.win line")
 
     README.write_text(before + separator + "\n" + "\n".join(rows) + "\n")
 
@@ -572,7 +572,7 @@ def cmd_gpu_run(args: argparse.Namespace) -> None:
                         if line:
                             tqdm.write(f"{library}: {line}")
 
-        log("\n" + "=" * 72 + "\nBATCH INSTALLATIONS COMPLETE, MOVING TO WORK\n" + "=" * 72)
+        log("\n" + "=" * 72 + "\nBATCH INSTALLS DONE, STARTING BENCHMARKS\n" + "=" * 72)
 
         for library in batch:
             if library not in installs:
